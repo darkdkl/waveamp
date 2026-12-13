@@ -22,6 +22,8 @@ import { syncElectronWindowSize } from "./layout";
 import { createDropdown } from "./dropdown";
 import { loadTrack, resetToNoTrackState, stop, updateTrackTitleText } from "./playback";
 import { refreshPlaylistSearch, selectPlaylistMatch } from "./playlistSearch";
+import { attachListReorder } from "./listReorder";
+import { moveItem } from "../../shared/listOrder";
 
 const TAG_READ_CONCURRENCY = 4;
 
@@ -87,6 +89,7 @@ export function renderPlaylist(): void {
       "playlist__item" +
       (index === state.currentIndex ? " is-active" : "") +
       (track.unplayable ? " is-unplayable" : "");
+    item.draggable = true;
     if (track.unplayable) item.title = i18n.t("trackUnplayable");
 
     const idx = document.createElement("span");
@@ -241,6 +244,7 @@ export function initFileInputs(): void {
 export function attachDropTarget(root: HTMLElement): void {
   ["dragenter", "dragover"].forEach((evt) => {
     root.addEventListener(evt, (e) => {
+      if (!(e as DragEvent).dataTransfer?.types.includes("Files")) return;
       e.preventDefault();
       root.classList.add("is-dragover");
     });
@@ -263,4 +267,14 @@ export function attachDropTarget(root: HTMLElement): void {
 
 export function initDragAndDrop(): void {
   attachDropTarget(player);
+  attachListReorder(playlistList, {
+    itemSelector: ".playlist__item",
+    onReorder: (from, to) => {
+      const current = state.currentIndex >= 0 ? state.queue[state.currentIndex] : null;
+      state.queue = moveItem(state.queue, from, to);
+      state.currentIndex = current ? state.queue.indexOf(current) : -1;
+      renderPlaylist();
+      persistConfig();
+    },
+  });
 }
