@@ -36,6 +36,8 @@ import type { CountedOption, CountryOption, Station, StationSearchResult } from 
 import { countryEntries, countryName } from "./countryNames";
 import { createDropdown } from "../dropdown";
 import { errorMessage } from "../../../shared/errors";
+import { attachListReorder } from "../listReorder";
+import { moveItem } from "../../../shared/listOrder";
 
 let radioCountry = "";
 let radioState = "";
@@ -98,6 +100,7 @@ function isFavoriteStation(uuid: string): boolean {
 function createStationRow(station: Station): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "radio__item" + (state.currentStation?.stationuuid === station.stationuuid ? " is-active" : "");
+  li.draggable = true;
 
   const favicon = document.createElement("div");
   favicon.className = "radio__favicon";
@@ -380,6 +383,21 @@ export function initRadioTabs(): void {
   });
   radioTabFavorites.addEventListener("click", () => setRadioView("favorites"));
   radioTabSaved.addEventListener("click", () => setRadioView("saved"));
+  attachListReorder(radioResultsList, {
+    itemSelector: ".radio__item",
+    onReorder: (from, to) => {
+      state.radioResults = moveItem(state.radioResults, from, to);
+      renderRadioResults();
+    },
+  });
+  attachListReorder(radioFavoritesList, {
+    itemSelector: ".radio__item",
+    onReorder: (from, to) => {
+      state.favoriteStations = moveItem(state.favoriteStations, from, to);
+      renderRadioFavorites();
+      persistConfig();
+    },
+  });
 }
 
 const PICKER_GAP_PX = 2;

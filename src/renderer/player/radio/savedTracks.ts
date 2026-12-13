@@ -17,6 +17,8 @@ import { syncElectronWindowSize } from "../layout";
 import { createDropdown } from "../dropdown";
 import { normalizeSavedTracks, savedTrackKey } from "../../../shared/savedTracks";
 import type { SavedTrack } from "../../../shared/types";
+import { attachListReorder } from "../listReorder";
+import { moveItem } from "../../../shared/listOrder";
 
 const COPY_FEEDBACK_MS = 1000;
 
@@ -92,6 +94,7 @@ async function clearSavedTracks(): Promise<void> {
 function createSavedRow(track: SavedTrack): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "radio__item";
+  li.draggable = true;
 
   const meta = document.createElement("div");
   meta.className = "radio__meta";
@@ -174,6 +177,14 @@ export function initSavedTracks(): void {
   savedClearBtn.addEventListener("click", () => {
     setMenuOpen(false);
     clearSavedTracks();
+  });
+  attachListReorder(radioSavedList, {
+    itemSelector: ".radio__item",
+    onReorder: (from, to) => {
+      state.savedTracks = moveItem(state.savedTracks, from, to);
+      renderSavedTracks();
+      window.electronAPI?.saveSavedTracks?.(state.savedTracks);
+    },
   });
   renderSavedTracks();
 }

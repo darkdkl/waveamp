@@ -4,6 +4,15 @@ All notable changes to WaveAMP are documented here. The project follows
 [Semantic Versioning](https://semver.org/): new features bump the minor
 version, fixes bump the patch version.
 
+## [1.40.0] — 2026-12-13
+
+### Added
+- Drag to reorder with the mouse in the playlist, the radio search results,
+  the favorite stations and the saved track names; an insertion line shows
+  where the row will land, the list scrolls near its edges, and the playing
+  track keeps playing. The order of the playlist, the favorites and the saved
+  names is kept between launches
+
 ## [1.39.0] — 2026-11-09
 
 ### Added
